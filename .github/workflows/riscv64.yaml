@@ -11,7 +11,6 @@ jobs:
   build:
     name: Build lazygit (riscv64)
     runs-on: ubuntu-24.04-riscv
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v6
 
@@ -19,6 +18,11 @@ jobs:
         uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
+
+      - name: Configure git
+        run: |
+          git config --global user.email "test@test.com"
+          git config --global user.name "Test"
 
       - name: Build
         run: |
@@ -31,4 +35,4 @@ jobs:
           ./lazygit --version
 
       - name: Run tests
-        run: time go test ./... -count=1 -timeout 10m
+        run: time go test ./... -count=1 -timeout 15m
