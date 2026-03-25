@@ -1,0 +1,38 @@
+name: Alt Arch Riscv64
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build lazygit (riscv64)
+    runs-on: ubuntu-24.04-riscv
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Configure git
+        run: |
+          git config --global user.email "test@test.com"
+          git config --global user.name "Test"
+
+      - name: Build
+        run: |
+          go version
+          time CGO_ENABLED=0 go build -o lazygit .
+
+      - name: Verify binary
+        run: |
+          file ./lazygit
+          ./lazygit --version
+
+      - name: Run tests
+        run: time go test ./... -count=1 -timeout 15m
